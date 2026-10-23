@@ -187,6 +187,49 @@ export const updateAuthor = async (author: Author) => {
   );
 };
 
+export const addMatch = async (match: FicMatch) => {
+  const { db } = await getDB();
+
+  const newMatch = await db.one<FicMatch>(
+    'INSERT INTO match (fic_id, author_id, strength, notes) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING *',
+    [match.fic_id, match.author_id, match.strength, match.notes],
+  );
+  const matchId = newMatch.match_id!;
+
+  const matchingTags = match.matchingTags ?? [];
+  await Promise.all(
+    matchingTags.map((tagMatch) => addTagMatch(matchId, tagMatch)),
+  );
+};
+
+export const addTagMatch = async (matchId: number, tagMatch: TagMatch) => {
+  const { db } = await getDB();
+
+  await db.none(
+    'INSERT INTO tag_match (match_id, tag_id, strength, notes) VALUES ($1, $2, $3, $4) ON CONFLICT (match_id, tag_id) DO UPDATE SET strength=$3,notes=$4',
+    [matchId, tagMatch.tag.tag_id!, tagMatch.strength, tagMatch.notes],
+  );
+};
+
+export const updateMatch = async (match: FicMatch) => {
+  const { db } = await getDB();
+
+  const updatedMatch = await db.one<FicMatch>(
+    `UPDATE match SET
+    strength = $1,
+    notes = $2
+  WHERE match_id = $3
+  RETURNING match_id`,
+    [match.strength, match.notes, match.match_id],
+  );
+  const matchId = updatedMatch.match_id!;
+
+  const matchingTags = match.matchingTags ?? [];
+  await Promise.all(
+    matchingTags.map((tagMatch) => addTagMatch(matchId, tagMatch)),
+  );
+};
+
 export const updateShipMappings = async (
   shipMappings: Record<string, string>,
 ) => {

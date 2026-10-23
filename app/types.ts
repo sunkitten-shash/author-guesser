@@ -7,7 +7,7 @@ export enum Confidence {
 }
 
 export enum Strength {
-  STRONG = 'strong',
-  MEDIUM = 'medium',
   WEAK = 'weak',
+  MEDIUM = 'medium',
+  STRONG = 'strong',
 }

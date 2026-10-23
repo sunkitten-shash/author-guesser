@@ -5,12 +5,14 @@ interface TagBadgeProps {
   tag: Tag;
   selected?: boolean;
   showDropdown?: boolean;
+  className?: string;
 }
 
 export default function TagBadge({
   tag,
   selected,
   showDropdown = false,
+  className = '',
 }: TagBadgeProps) {
   // TODO: is a callback needed for this?
   // const [selected, setSelected] = useState(false);
@@ -23,7 +25,7 @@ export default function TagBadge({
   return (
     <div>
       <span
-        className={`badge ${selected ? 'selected' : ''}`}
+        className={`badge ${selected ? 'selected-hover' : ''} ${className}`}
         // onClick={() => setSelected((prev) => !prev)}
       >
         {getTagString(tag)}

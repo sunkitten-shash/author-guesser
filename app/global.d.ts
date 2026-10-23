@@ -48,6 +48,7 @@ interface Author {
 
 interface TagMatch {
   // tagName: string;
+  match_id?: number;
   tag: Tag;
   // TODO: consider enum
   strength?: string;
@@ -56,8 +57,11 @@ interface TagMatch {
 }
 
 interface FicMatch {
+  match_id?: number;
   fic_id: number;
-  author_id?: number;
+  author_id: number;
+  ficName?: string;
+  authorName?: string;
   // TODO: should these like auto-update? or button to update them.....?
   matchingTags?: TagMatch[];
   strength?: string;
@@ -94,6 +98,7 @@ interface GenericFilter {
   tags?: Tag[];
   operator?: 'OR' | 'AND';
   unmatchedOnly?: boolean;
+  search?: string;
 }
 
 enum Confidence {
@@ -105,7 +110,7 @@ enum Confidence {
 }
 
 enum Strength {
-  STRONG = 'strong',
-  MEDIUM = 'medium',
   WEAK = 'weak',
+  MEDIUM = 'medium',
+  STRONG = 'strong',
 }

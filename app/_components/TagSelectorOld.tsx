@@ -143,6 +143,7 @@ export default function TagSelectorOld({
       aria-label='Tags'
       value={null}
       onValueChange={(newValue: Tag | null) => {
+        console.log({ newValue });
         if (newValue) {
           if (newValue.name === 'newtag') handleCreate(search.trim());
           else addTagCallback(newValue);

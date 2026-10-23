@@ -1,12 +1,14 @@
+import { XIcon } from 'lucide-react';
 import TagFilterSelector from './TagFilterSelector';
 
 interface FiltersProps {
   filter: GenericFilter;
   setFilter: (updatedFilter: Partial<GenericFilter>) => void;
+  type: string;
 }
 
-export default function Filters({ filter, setFilter }: FiltersProps) {
-  const { tags, operator, unmatchedOnly } = filter;
+export default function Filters({ filter, setFilter, type }: FiltersProps) {
+  const { tags, operator, unmatchedOnly, search } = filter;
 
   return (
     <div className='filter-container'>
@@ -24,12 +26,22 @@ export default function Filters({ filter, setFilter }: FiltersProps) {
         setValue={(newTags) => setFilter({ tags: newTags })}
       />
       <input
+        type='text'
+        value={search ?? ''}
+        onChange={(e) => setFilter({ search: e.target.value })}
+        placeholder='Search'
+      />
+      <button onClick={() => setFilter({ search: '' })}>
+        <XIcon size='10px' />
+      </button>
+      <input
         type='checkbox'
-        name='unmatched-only'
-        checked={unmatchedOnly}
+        id={`unmatched-only-${type}`}
+        name={`unmatched-only-${type}`}
+        checked={unmatchedOnly ?? false}
         onChange={(e) => setFilter({ unmatchedOnly: e.target.checked })}
       />
-      <label htmlFor='unmatched-only'>Unmatched only</label>
+      <label htmlFor={`unmatched-only-${type}`}>Unmatched only</label>
     </div>
   );
 }

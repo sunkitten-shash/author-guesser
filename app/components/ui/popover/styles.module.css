@@ -11,24 +11,26 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   outline: none;
-  background-color: var(--color-popover);
+  /* background-color: var(--color-popover); */
+  background-color: black;
   box-shadow: var(--shadow-md);
-  color: var(--color-popover-foreground);
+  /* color: var(--color-popover-foreground); */
+  z-index: 50;
 
   /* Side */
-  &[data-side="top"] {
+  &[data-side='top'] {
     animation-name: var(--animate-slide-top);
   }
 
-  &[data-side="bottom"] {
+  &[data-side='bottom'] {
     animation-name: var(--animate-slide-bottom);
   }
 
-  &[data-side="left"] {
+  &[data-side='left'] {
     animation-name: var(--animate-slide-left);
   }
 
-  &[data-side="right"] {
+  &[data-side='right'] {
     animation-name: var(--animate-slide-right);
   }
 

@@ -9,6 +9,7 @@ import AuthorDescription from './AuthorDescription';
 import { getTagOverlap, setAsNum } from '../_lib/utils';
 import TagFilterSelector from '../_components/TagFilterSelector';
 import Filters from '../_components/Filters';
+import MatchDialog from './MatchDialog';
 
 interface GuessingBoardProps {
   event: EventRecord;
@@ -43,6 +44,9 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   const [selectedFic, setSelectedFic] = useState<Fic | null>(null);
   const [selectedAuthor, setSelectedAuthor] = useState<Author | null>(null);
 
+  const [matchDialogOpen, setMatchDialogOpen] = useState(false);
+  const [selectedMatch, setSelectedMatch] = useState<FicMatch | null>(null);
+
   const [editingFic, setEditingFic] = useState<Fic | null>(null);
   const [editingAuthor, setEditingAuthor] = useState<Author | null>(null);
 
@@ -55,11 +59,13 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     tags: ficTags,
     operator: ficOperator,
     unmatchedOnly: ficUnmatchedOnly,
+    search: ficSearch,
   } = ficFilter;
   const {
     tags: authorTags,
     operator: authorOperator,
     unmatchedOnly: authorUnmatchedOnly,
+    search: authorSearch,
   } = authorFilter;
 
   const availableWeeks = useMemo(() => {
@@ -78,7 +84,19 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
 
   const filteredFics = useMemo(() => {
     if (fic) return [fic];
-    let filtered = fics;
+    // TODO: hey babe you may be wrong maybe this should just be part of the query man
+    let filtered = fics.map(
+      (fic) =>
+        ({
+          ...fic,
+          matches: fic.matches?.map((match) => ({
+            ...match,
+            authorName: authors.find(
+              (author) => author.author_id === match.author_id,
+            )?.name,
+          })),
+        }) as Fic,
+    );
 
     // TODO: more optimization? not super worried about it rn it's like. max 20 or 30 tbh
     if (week) filtered = filtered.filter((fic) => fic.week === week);
@@ -100,12 +118,39 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       }
     }
 
+    if (!!ficSearch) {
+      filtered = filtered.filter(
+        (fic) =>
+          fic.title.toLowerCase().includes(ficSearch) ||
+          fic.notes?.toLowerCase()?.includes(ficSearch),
+      );
+    }
+
     return filtered;
-  }, [day, fic, ficOperator, ficTags, ficUnmatchedOnly, fics, week]);
+  }, [
+    authors,
+    day,
+    fic,
+    ficOperator,
+    ficSearch,
+    ficTags,
+    ficUnmatchedOnly,
+    fics,
+    week,
+  ]);
 
   const filteredAuthors = useMemo(() => {
     if (author) return [author];
-    let filtered = authors;
+    let filtered = authors.map(
+      (author) =>
+        ({
+          ...author,
+          matches: author.matches?.map((match) => ({
+            ...match,
+            ficName: fics.find((fic) => fic.fic_id === match.fic_id)?.title,
+          })),
+        }) as Author,
+    );
 
     if (week)
       filtered = filtered.filter((author) => author.weeks?.includes(week));
@@ -128,16 +173,49 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       }
     }
 
+    if (!!authorSearch) {
+      filtered = filtered.filter(
+        (author) =>
+          author.name.toLowerCase().includes(authorSearch) ||
+          author.notes?.toLowerCase()?.includes(authorSearch) ||
+          author.twitter?.toLowerCase().includes(authorSearch),
+      );
+    }
+
     return filtered;
   }, [
     author,
     authorOperator,
+    authorSearch,
     authorTags,
     authorUnmatchedOnly,
     authors,
     day,
+    fics,
     week,
   ]);
+
+  const ficTagOverlap = useMemo(() => {
+    return fics.reduce((acc: Record<number, number[]>, fic) => {
+      if (!!fic.fic_id) {
+        acc[fic.fic_id] = !!selectedAuthor
+          ? getTagOverlap(fic.tags ?? [], selectedAuthor.tags ?? [])
+          : [];
+      }
+      return acc;
+    }, {});
+  }, [fics, selectedAuthor]);
+
+  const authorTagOverlap = useMemo(() => {
+    return authors.reduce((acc: Record<number, number[]>, author) => {
+      if (!!author.author_id) {
+        acc[author.author_id] = !!selectedFic
+          ? getTagOverlap(author.tags ?? [], selectedFic.tags ?? [])
+          : [];
+      }
+      return acc;
+    }, {});
+  }, [authors, selectedFic]);
 
   useEffect(
     () => console.log({ fics, authors, matches }),
@@ -153,8 +231,9 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     if (!!selectedFic && !!selectedAuthor) {
       console.log('match found!');
       console.log(selectedFic, selectedAuthor);
-      setSelectedFic(null);
-      setSelectedAuthor(null);
+      setMatchDialogOpen(true);
+      // setSelectedFic(null);
+      // setSelectedAuthor(null);
     }
     // otherwise do nothing
   }, [selectedFic, selectedAuthor]);
@@ -259,6 +338,22 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
         Clear all filters
       </button>
       <br />
+      <MatchDialog
+        isOpen={matchDialogOpen}
+        onClose={() => {
+          setMatchDialogOpen(false);
+          setSelectedFic(null);
+          setSelectedAuthor(null);
+          setSelectedMatch(null);
+        }}
+        fic={selectedFic}
+        author={selectedAuthor}
+        match={selectedMatch}
+        submitCallback={async () => {
+          await mutateFics();
+          await mutateAuthors();
+        }}
+      />
       <div
         style={{
           display: 'flex',
@@ -281,32 +376,8 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
               setFilter={(updatedFilter) =>
                 setFicFilter((prev) => ({ ...prev, ...updatedFilter }))
               }
+              type='fics'
             />
-            {filteredFics?.map((fic) => (
-              <FicDescription
-                key={fic.title}
-                fic={fic}
-                setFicEditing={() => setEditingFic(fic)}
-                dayVisible={dayVisible}
-                weekVisible={weekVisible}
-                wordcountVisible={wordcountVisible}
-                isSelected={fic.fic_id === selectedFic?.fic_id}
-                toggleSelected={() =>
-                  fic.fic_id === selectedFic?.fic_id
-                    ? setSelectedFic(null)
-                    : setSelectedFic(fic)
-                }
-                toggleHighlighted={() => {
-                  if (fic.fic_id === generalFilter.fic?.fic_id) {
-                    setGeneralFilter((prev) => ({ ...prev, fic: null }));
-                    setSelectedFic(null);
-                  } else {
-                    setGeneralFilter((prev) => ({ ...prev, fic }));
-                    setSelectedFic(fic);
-                  }
-                }}
-              />
-            ))}
             <FicAdd
               eventId={event.event_id!}
               editingFic={editingFic}
@@ -314,6 +385,38 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                 await mutateFics();
               }}
             />
+            {(generalFilter.fic ? [generalFilter.fic] : filteredFics)?.map(
+              (fic) => (
+                <FicDescription
+                  key={fic.title}
+                  fic={fic}
+                  setFicEditing={() => setEditingFic(fic)}
+                  dayVisible={dayVisible}
+                  weekVisible={weekVisible}
+                  wordcountVisible={wordcountVisible}
+                  isSelected={fic.fic_id === selectedFic?.fic_id}
+                  toggleSelected={() =>
+                    fic.fic_id === selectedFic?.fic_id
+                      ? setSelectedFic(null)
+                      : setSelectedFic(fic)
+                  }
+                  toggleHighlighted={() => {
+                    if (fic.fic_id === generalFilter.fic?.fic_id) {
+                      setGeneralFilter((prev) => ({ ...prev, fic: null }));
+                      setSelectedFic(null);
+                    } else {
+                      setGeneralFilter((prev) => ({ ...prev, fic }));
+                      setSelectedFic(fic);
+                    }
+                  }}
+                  tagOverlap={ficTagOverlap[fic.fic_id!]}
+                  setMatchEditing={(match) => {
+                    setSelectedMatch(match);
+                    setMatchDialogOpen(true);
+                  }}
+                />
+              ),
+            )}
           </div>
         )}
         {authorsVisible && (
@@ -334,6 +437,14 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
               setFilter={(updatedFilter) =>
                 setAuthorFilter((prev) => ({ ...prev, ...updatedFilter }))
               }
+              type='authors'
+            />
+            <AuthorAdd
+              eventId={event.event_id!}
+              editingAuthor={editingAuthor}
+              submitCallback={async () => {
+                await mutateAuthors();
+              }}
             />
             {filteredAuthors.map((author) => (
               <AuthorDescription
@@ -349,15 +460,18 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                     ? setSelectedAuthor(null)
                     : setSelectedAuthor(author)
                 }
+                toggleHighlighted={() => {
+                  if (author.author_id === generalFilter.author?.author_id) {
+                    setGeneralFilter((prev) => ({ ...prev, author: null }));
+                    setSelectedAuthor(null);
+                  } else {
+                    setGeneralFilter((prev) => ({ ...prev, author }));
+                    setSelectedAuthor(author);
+                  }
+                }}
+                tagOverlap={authorTagOverlap[author.author_id!]}
               />
             ))}
-            <AuthorAdd
-              eventId={event.event_id!}
-              editingAuthor={editingAuthor}
-              submitCallback={async () => {
-                await mutateAuthors();
-              }}
-            />
           </div>
         )}
       </div>

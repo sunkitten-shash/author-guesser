@@ -271,6 +271,13 @@ p {
   padding: 5px;
 
   position: relative;
+
+  &:hover {
+    .selected-hover {
+      background-color: lightgreen;
+      border-color: green;
+    }
+  }
 }
 
 .description-edit {
@@ -302,6 +309,84 @@ p {
   top: 15%;
   width: 50%;
   z-index: 25;
+}
+
+.weak {
+  border: 1px solid var(--color-red-200) !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: var(--color-red-200) !important;
+  }
+}
+
+.medium {
+  border: 1px solid var(--color-red-400) !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: var(--color-red-400) !important;
+  }
+}
+
+.strong {
+  border: 1px solid var(--color-red-600) !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: var(--color-red-600) !important;
+  }
+}
+
+.certain {
+  border: 2px solid #7b4760 !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: #7b4760 !important;
+  }
+}
+
+.fairly-sure {
+  border: 2px solid #674d7b !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: #674d7b !important;
+  }
+}
+
+.going-for-it {
+  border: 2px solid #826325 !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: #826325 !important;
+  }
+}
+
+.solid-idea {
+  border: 2px solid #6c523f !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: #6c523f !important;
+  }
+}
+
+.not-sure {
+  border: 2px solid #36664b !important;
+
+  &.selected,
+  &[data-pressed] {
+    background-color: #36664b !important;
+  }
+}
+
+.hover-icon {
+  &:hover {
+    opacity: 1;
+  }
 }
 
 /* @theme inline {

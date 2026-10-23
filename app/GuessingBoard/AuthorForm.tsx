@@ -78,7 +78,7 @@ export default function AuthorForm({ author, setAuthor }: AuthorFormProps) {
             setAuthor((prev) => ({
               ...prev,
               name: e.target.value,
-              link: `https://archiveofourown.org/users/${e.target.value.split(' ').join('')}`,
+              link: `https://archiveofourown.org/users/${e.target.value.split(' ').join('')}/works`,
             }))
           }
         />
@@ -137,6 +137,16 @@ export default function AuthorForm({ author, setAuthor }: AuthorFormProps) {
             }
           />
         </div>
+
+        <label htmlFor='author-number'>Number of fics</label>
+        <input
+          id='author-number'
+          type='text'
+          value={author.number ?? ''}
+          onChange={(e) =>
+            setAuthor((prev) => ({ ...prev, number: setAsNum(e.target.value) }))
+          }
+        />
 
         <label htmlFor='author-wordcount'>
           Wordcount (min. est., optional)

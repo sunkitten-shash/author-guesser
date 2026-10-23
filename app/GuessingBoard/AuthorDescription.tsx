@@ -12,6 +12,8 @@ interface AuthorDescriptionProps {
   wordcountVisible: boolean;
   isSelected: boolean;
   toggleSelected: () => void;
+  toggleHighlighted: () => void;
+  tagOverlap: number[];
 }
 
 export default function AuthorDescription({
@@ -22,6 +24,8 @@ export default function AuthorDescription({
   wordcountVisible,
   isSelected,
   toggleSelected,
+  toggleHighlighted,
+  tagOverlap,
 }: AuthorDescriptionProps) {
   const [childHover, setChildHover] = useState(false);
 
@@ -31,6 +35,7 @@ export default function AuthorDescription({
       onClick={() => {
         toggleSelected();
       }}
+      onDoubleClick={() => toggleHighlighted()}
     >
       <EditIcon
         className='description-edit'
@@ -65,7 +70,11 @@ export default function AuthorDescription({
         {author.tags
           ?.sort((a, b) => tagSort(a, b))
           ?.map((tag, i) => (
-            <TagBadge key={i} tag={tag} />
+            <TagBadge
+              key={i}
+              tag={tag}
+              selected={!!tag.tag_id && tagOverlap.includes(tag.tag_id)}
+            />
           ))}
       </div>
       {!!author.notes && <p>{author.notes}</p>}
@@ -77,7 +86,7 @@ export default function AuthorDescription({
           }}
         >
           <span>
-            <span>{`Matches: ${author.matches?.length ?? 0}`}</span>
+            <span>{`Matches: ${author.matches?.length ?? 0}${!!author.number ? `/${author.number}` : ''}`}</span>
           </span>
         </div>
       </HoverBlocker>

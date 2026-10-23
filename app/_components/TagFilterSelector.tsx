@@ -139,7 +139,7 @@ export default function TagFilterSelector({
                 </ComboboxChip>
               ))}
               <ComboboxChipsInput
-                placeholder='Search...'
+                placeholder='Search tags...'
                 id='tag-filter-selector'
                 onKeyDown={(e) => handleInputKeyDown(e)}
               />
