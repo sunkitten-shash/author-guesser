@@ -221,15 +221,15 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     }, {});
   }, [authors, selectedFic]);
 
-  useEffect(
-    () => console.log({ fics, authors, matches }),
-    [fics, authors, matches],
-  );
+  // useEffect(
+  //   () => console.log({ fics, authors, matches }),
+  //   [fics, authors, matches],
+  // );
 
-  useEffect(
-    () => console.log({ generalFilter, ficFilter, authorFilter }),
-    [authorFilter, ficFilter, generalFilter],
-  );
+  // useEffect(
+  //   () => console.log({ generalFilter, ficFilter, authorFilter }),
+  //   [authorFilter, ficFilter, generalFilter],
+  // );
 
   useEffect(() => {
     if (!!selectedFic && !!selectedAuthor) {
@@ -385,6 +385,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
             <FicAdd
               eventId={event.event_id!}
               editingFic={editingFic}
+              closeCallback={() => setEditingFic(null)}
               addFicCallback={async () => {
                 await mutateFics();
               }}
@@ -447,6 +448,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
             <AuthorAdd
               eventId={event.event_id!}
               editingAuthor={editingAuthor}
+              closeCallback={() => setEditingAuthor(null)}
               submitCallback={async () => {
                 await mutateAuthors();
               }}

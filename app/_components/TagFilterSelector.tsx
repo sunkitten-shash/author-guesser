@@ -121,12 +121,10 @@ export default function TagFilterSelector({
       value={value}
       multiple
       onValueChange={(newTags) => {
-        console.log({ newTags });
         setValue(newTags);
       }}
       inputValue={search}
       onInputValueChange={setSearch}
-      // items={tags}
       items={groupedTags}
     >
       <ComboboxChips ref={anchor}>

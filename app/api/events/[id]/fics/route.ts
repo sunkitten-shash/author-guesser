@@ -19,10 +19,19 @@ export async function GET(
         as tags,
     (select to_json(array_agg(row_to_json(m)))
      from (select match.match_id, match.fic_id, match.author_id, match.strength, match.notes,
-                  (select to_json(array_agg(row_to_json(tm)))
-                   from (select tag_match.strength, tag_match.notes, (select to_json(row_to_json(tg)) from (select tag.tag_id, tag.name, tag.category from tag inner join tag_match on tag.tag_id = tag_match.tag_id) tg) as tag from tag_match where tag_match.match_id = match.match_id) tm) as "matchingTags"
-           from match where match.fic_id = fic.fic_id) m)
-        as matches
+      (select to_json(array_agg(row_to_json(tm)))
+        from (select tag_match.strength, tag_match.notes,
+          (select to_json(row_to_json(tg))
+            from (select tag.tag_id, tag.name, tag.category
+              from tag
+              where tag.tag_id = tag_match.tag_id)
+            tg) as tag
+      from tag_match
+        where tag_match.match_id = match.match_id)
+      tm) as "matchingTags"
+        from match
+        where match.fic_id = fic.fic_id)
+      m) as matches
     FROM fic
     WHERE event = $1
     ORDER BY date_added`,

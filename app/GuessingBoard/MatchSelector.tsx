@@ -75,9 +75,11 @@ export default function MatchSelector({
           <Badge className={selectedMatch.strength?.split(' ')?.join('-')}>
             {selectedMatch.strength ?? '(no confidence)'}
           </Badge>
-          {selectedMatch.matchingTags?.map((tagMatch, i) => (
-            <TagMatchBadge key={i} tagMatch={tagMatch} />
-          ))}
+          <div className='tag-wrapper'>
+            {selectedMatch.matchingTags?.map((tagMatch, i) => (
+              <TagMatchBadge key={i} tagMatch={tagMatch} />
+            ))}
+          </div>
           {!!selectedMatch.notes && <p>{selectedMatch.notes}</p>}
         </div>
       )}

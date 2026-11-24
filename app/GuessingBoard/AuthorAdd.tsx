@@ -5,12 +5,14 @@ import AuthorForm from './AuthorForm';
 interface AuthorAddProps {
   eventId: string | number;
   editingAuthor: Author | null;
+  closeCallback: () => void;
   submitCallback: () => Promise<void>;
 }
 
 export default function AuthorAdd({
   eventId,
   editingAuthor,
+  closeCallback,
   submitCallback,
 }: AuthorAddProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -47,6 +49,7 @@ export default function AuthorAdd({
                 onClick={() => {
                   resetAuthor();
                   setDialogOpen(false);
+                  closeCallback();
                 }}
               >
                 Close
@@ -61,6 +64,7 @@ export default function AuthorAdd({
                     await submitCallback();
                     resetAuthor();
                     setDialogOpen(false);
+                    closeCallback();
                   } else {
                     alert('Set author name');
                   }

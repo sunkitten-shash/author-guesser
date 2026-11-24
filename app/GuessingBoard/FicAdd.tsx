@@ -14,15 +14,17 @@ import TagBadge from '../_components/TagBadge';
 interface FicAddProps {
   eventId: string | number;
   editingFic: Fic | null;
+  closeCallback: () => void;
   addFicCallback: () => Promise<void>;
 }
 
 const week = 1;
-const day = 1;
+const day = 2;
 
 export default function FicAdd({
   eventId,
   editingFic,
+  closeCallback,
   addFicCallback,
 }: FicAddProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -113,13 +115,6 @@ export default function FicAdd({
     const { title, relationshipList, chaptered, wordcount, rating, category } =
       metadata;
 
-    // TODO: is this circular. I changed the logic and this might not be needed anymore.
-    setLocalShipMappings(
-      relationshipList.reduce((acc: Record<string, string>, val) => {
-        acc[val] = localShipMappings[val] ?? val;
-        return acc;
-      }, {}),
-    );
     setRelationshipList(relationshipList);
 
     const tags: Tag[] = [];
@@ -132,6 +127,11 @@ export default function FicAdd({
       !hasCapitalsRegex.test(title.substring(0, title.length))
     )
       tags.push({ name: 'first capitalized', category: 'title' });
+    else {
+      const firstLetters = title.split(' ').map((word) => word.charAt(0));
+      if (firstLetters.every((letter) => hasCapitalsRegex.test(letter)))
+        tags.push({ name: 'capitalized', category: 'title' });
+    }
     // TODO: wc length buckets?
     if (wordcount < 10000) tags.push({ name: 'short', category: 'wc' });
     else if (wordcount < 50000) tags.push({ name: 'medium', category: 'wc' });
@@ -146,7 +146,7 @@ export default function FicAdd({
       chaptered,
       tags: [...(prev.tags ?? []), ...tags],
     }));
-  }, [fic.link, localShipMappings]);
+  }, [fic.link]);
 
   return (
     <div>
@@ -243,16 +243,10 @@ export default function FicAdd({
                     type='text'
                     value={localShipMappings[relationship] ?? relationship}
                     onChange={(e) =>
-                      localShipMappings[relationship]
-                        ? setLocalShipMappings((prev) => ({
-                            ...prev,
-                            [relationship]: e.target.value,
-                          }))
-                        : setRelationshipList((prev) =>
-                            prev.map((rel, index) =>
-                              index === i ? e.target.value : rel,
-                            ),
-                          )
+                      setLocalShipMappings((prev) => ({
+                        ...prev,
+                        [relationship]: e.target.value,
+                      }))
                     }
                     placeholder='Maps to'
                   />
@@ -333,7 +327,9 @@ export default function FicAdd({
                 <button
                   onClick={() => {
                     setFic({ title: '', link: '', week, day });
+                    setRelationshipList([]);
                     setDialogOpen(false);
+                    closeCallback();
                   }}
                 >
                   Close
@@ -347,7 +343,9 @@ export default function FicAdd({
                       else await addFic({ ...fic, event_id: eventId });
                       await addFicCallback();
                       setFic({ title: '', link: '', week, day });
+                      setRelationshipList([]);
                       setDialogOpen(false);
+                      closeCallback();
                     } else {
                       alert('Set fic info');
                     }

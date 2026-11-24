@@ -142,7 +142,6 @@ export const addAuthor = async (author: Author) => {
       author.event_id,
     ],
   );
-  console.log({ newAuthor });
 
   await Promise.all(
     tagIds.map((tagId) => linkTagToAuthor(tagId, newAuthor.author_id!)),
@@ -176,8 +175,6 @@ export const updateAuthor = async (author: Author) => {
       author.author_id,
     ],
   );
-
-  console.log({ updatedAuthor });
 
   let tags = author.tags ?? [];
   const tagIds = await Promise.all(tags.map((tag) => addTag(tag)));
