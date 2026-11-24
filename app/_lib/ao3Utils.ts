@@ -11,7 +11,7 @@ const AO3_SESSION_COOKIE = '_otwarchive_session';
 const cookieJar = new makeFetchCookie.toughCookie.CookieJar();
 const fetchCookie = makeFetchCookie(fetch, cookieJar);
 
-export async function loginFetcher() {
+function loginFetcher() {
   return async (...params: Parameters<typeof fetch>) => {
     const username = process.env.AO3_USERNAME;
     const password = process.env.AO3_PWD;
@@ -91,6 +91,7 @@ const fetchWork = async (workUrl: string) => {
 export const fetchWorkMetadata = async (workUrl: string, logging = false) => {
   if (logging) console.log('fetching work metadata');
   const text = await fetchWork(workUrl);
+  // if (logging) console.log(text);
 
   const $ = load(text);
   // we need wordcount and some summary info? like we can determine blockquotes at least

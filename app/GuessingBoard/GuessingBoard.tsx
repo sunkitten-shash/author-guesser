@@ -40,6 +40,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   const [dayVisible, setDayVisible] = useState(false);
   const [weekVisible, setWeekVisible] = useState(true);
   const [wordcountVisible, setWordcountVisible] = useState(true);
+  const [hideArchived, setHideArchived] = useState(true);
 
   const [selectedFic, setSelectedFic] = useState<Fic | null>(null);
   const [selectedAuthor, setSelectedAuthor] = useState<Author | null>(null);
@@ -173,6 +174,8 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       }
     }
 
+    if (hideArchived) filtered = filtered.filter((author) => !author.archived);
+
     if (!!authorSearch) {
       filtered = filtered.filter(
         (author) =>
@@ -192,6 +195,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     authors,
     day,
     fics,
+    hideArchived,
     week,
   ]);
 
@@ -417,6 +421,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                 />
               ),
             )}
+            <p>Count: {filteredFics.length}</p>
           </div>
         )}
         {authorsVisible && (

@@ -24,7 +24,8 @@ export async function GET(
            from match where match.fic_id = fic.fic_id) m)
         as matches
     FROM fic
-    WHERE event = $1`,
+    WHERE event = $1
+    ORDER BY date_added`,
     [id],
   );
 

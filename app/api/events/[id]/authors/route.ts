@@ -25,7 +25,8 @@ export async function GET(
            from match where match.author_id = author.author_id)
       m) as matches
     FROM author
-    WHERE event = $1`,
+    WHERE event = $1
+    ORDER BY name`,
     [id],
   );
 

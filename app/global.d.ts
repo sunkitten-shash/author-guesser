@@ -43,6 +43,7 @@ interface Author {
   weeks?: number[];
   wordcount?: number;
   number?: number;
+  archived?: boolean;
   matches?: FicMatch[];
 }
 

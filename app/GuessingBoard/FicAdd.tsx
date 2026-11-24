@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchWorkMetadata } from '../_lib/ao3Utils';
-import { getTagString, setAsNum } from '../_lib/utils';
+import { setAsNum } from '../_lib/utils';
 import { useShipMappings, useTags } from '../_lib/swrLoaders';
 import {
   addFic,
@@ -8,8 +8,8 @@ import {
   updateFic,
   updateShipMappings,
 } from '../_lib/updaters';
-import TagSelector from '../_components/TagSelector';
 import TagSelectorOld from '../_components/TagSelectorOld';
+import TagBadge from '../_components/TagBadge';
 
 interface FicAddProps {
   eventId: string | number;
@@ -17,13 +17,16 @@ interface FicAddProps {
   addFicCallback: () => Promise<void>;
 }
 
+const week = 1;
+const day = 1;
+
 export default function FicAdd({
   eventId,
   editingFic,
   addFicCallback,
 }: FicAddProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [fic, setFic] = useState<Fic>({ title: '', link: '' });
+  const [fic, setFic] = useState<Fic>({ title: '', link: '', week, day });
 
   const { shipMappings, isLoading: shipMappingsLoading } = useShipMappings();
   const [localShipMappings, setLocalShipMappings] = useState<
@@ -294,27 +297,21 @@ export default function FicAdd({
                 }
               />
               <h4>Tags</h4>
-              <p>{fic.tags?.map((tag) => getTagString(tag)).join(', ')}</p>
-              <select
-                name='fic-tag-select'
-                id='fic-tag-select'
-                value=''
-                onChange={(e) => addTagToFic(e.target.value)}
-              >
-                <option value=''>Select tag</option>
-                {tags.map((tag) => (
-                  <option key={getTagString(tag)} value={getTagString(tag)}>
-                    {getTagString(tag)}
-                  </option>
+              <div className='tag-wrapper'>
+                {fic.tags?.map((tag, i) => (
+                  <TagBadge
+                    key={i}
+                    tag={tag}
+                    onRemove={() =>
+                      setFic((prev) => ({
+                        ...prev,
+                        tags: (prev.tags ?? []).toSpliced(i, 1),
+                      }))
+                    }
+                  />
                 ))}
-              </select>
-              {/* and a button to add new tags */}
-              <TagSelector
-                value={fic.tags ?? []}
-                setValue={(newTags) =>
-                  setFic((prev) => ({ ...prev, tags: newTags }))
-                }
-              />
+              </div>
+
               <TagSelectorOld
                 value={fic.tags ?? []}
                 // setValue={() => console.log('set value')}
@@ -335,7 +332,7 @@ export default function FicAdd({
               >
                 <button
                   onClick={() => {
-                    setFic({ title: '', link: '' });
+                    setFic({ title: '', link: '', week, day });
                     setDialogOpen(false);
                   }}
                 >
@@ -349,7 +346,7 @@ export default function FicAdd({
                       if (fic.fic_id) await updateFic(fic);
                       else await addFic({ ...fic, event_id: eventId });
                       await addFicCallback();
-                      setFic({ title: '', link: '' });
+                      setFic({ title: '', link: '', week, day });
                       setDialogOpen(false);
                     } else {
                       alert('Set fic info');

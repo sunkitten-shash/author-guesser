@@ -1,14 +1,7 @@
-import {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useMemo,
-  useState,
-} from 'react';
-import { useTags } from '../_lib/swrLoaders';
-import { addTag } from '../_lib/updaters';
-import { getTagString, setAsNum, setAsNumArray } from '../_lib/utils';
+import { Dispatch, SetStateAction, useMemo } from 'react';
+import { setAsNum, setAsNumArray } from '../_lib/utils';
 import TagSelectorOld from '../_components/TagSelectorOld';
+import TagBadge from '../_components/TagBadge';
 
 interface AuthorFormProps {
   author: Author;
@@ -16,52 +9,10 @@ interface AuthorFormProps {
 }
 
 export default function AuthorForm({ author, setAuthor }: AuthorFormProps) {
-  const [newTag, setNewTag] = useState('');
-
-  const { tags, mutate: mutateTags } = useTags();
-
   const daysString = useMemo(() => author.days?.join(',') ?? '', [author.days]);
   const weeksString = useMemo(
     () => author.weeks?.join(',') ?? '',
     [author.weeks],
-  );
-
-  const addTagToAuthor = useCallback(
-    async (tag: Tag | string) => {
-      if (!tag) return;
-
-      if (typeof tag === 'string') {
-        const tagSplit = tag.split(':');
-        tag = {
-          name: tagSplit[tagSplit.length - 1],
-          ...(tagSplit.length === 2 && { category: tagSplit[0] }),
-        };
-      }
-
-      const hasTag = author.tags?.find(
-        (t) => t.name === tag.name && t.category === tag.category,
-      );
-      if (hasTag) return;
-
-      const existingTag = tags.find(
-        (t) =>
-          (!!tag.tag_id && tag.tag_id === t.tag_id) ||
-          (tag.name === t.name && tag.category === t.category),
-      );
-      if (existingTag) {
-        tag.tag_id = existingTag.tag_id;
-      } else {
-        const tagId = await addTag(tag);
-        tag.tag_id = tagId;
-        mutateTags();
-      }
-
-      setAuthor((prev) => ({
-        ...prev,
-        tags: [...(prev.tags ?? []), tag],
-      }));
-    },
-    [author.tags, mutateTags, setAuthor, tags],
   );
 
   return (
@@ -173,7 +124,20 @@ export default function AuthorForm({ author, setAuthor }: AuthorFormProps) {
         />
 
         <h4>Tags</h4>
-        <p>{author.tags?.map((tag) => getTagString(tag)).join(', ')}</p>
+        <div className='tag-wrapper'>
+          {author.tags?.map((tag, i) => (
+            <TagBadge
+              key={i}
+              tag={tag}
+              onRemove={() =>
+                setAuthor((prev) => ({
+                  ...prev,
+                  tags: (prev.tags ?? []).toSpliced(i, 1),
+                }))
+              }
+            />
+          ))}
+        </div>
         <TagSelectorOld
           value={author.tags ?? []}
           addTagCallback={(newTag) =>

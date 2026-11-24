@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { getTagString } from '../_lib/utils';
+import { XIcon } from 'lucide-react';
 
 interface TagBadgeProps {
   tag: Tag;
   selected?: boolean;
   showDropdown?: boolean;
   className?: string;
+  onRemove?: () => void;
 }
 
 export default function TagBadge({
@@ -13,6 +15,7 @@ export default function TagBadge({
   selected,
   showDropdown = false,
   className = '',
+  onRemove,
 }: TagBadgeProps) {
   // TODO: is a callback needed for this?
   // const [selected, setSelected] = useState(false);
@@ -31,6 +34,18 @@ export default function TagBadge({
         {getTagString(tag)}
       </span>
       {selected && showDropdown && <span>heemo time</span>}
+      {!!onRemove && (
+        <button
+          className='hover-icon'
+          style={{ display: 'inline' }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+        >
+          <XIcon size='10px' />
+        </button>
+      )}
     </div>
   );
 }

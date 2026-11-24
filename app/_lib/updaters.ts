@@ -60,8 +60,8 @@ export const addFic = async (fic: Fic) => {
   const { db } = await getDB();
   const newFic = await db.one<Fic>(
     `INSERT INTO
-      fic (title, link, day, week, notes, wordcount, event)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+      fic (title, link, day, week, notes, wordcount, event, date_added)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     RETURNING *`,
     [
       fic.title,
@@ -71,6 +71,7 @@ export const addFic = async (fic: Fic) => {
       fic.notes,
       fic.wordcount,
       fic.event_id,
+      new Date(),
     ],
   );
 
