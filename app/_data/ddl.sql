@@ -1,5 +1,4 @@
-create database "author-guesser"
-    with owner "podfic-tracker-db_owner";
+create database "author-guesser";
 
 create table public.event
 (
@@ -11,9 +10,6 @@ create table public.event
     archived boolean
 );
 
-alter table public.event
-    owner to "podfic-tracker-db_owner";
-
 create table public.author
 (
     author_id      serial
@@ -24,16 +20,15 @@ create table public.author
     has_valid_link boolean,
     twitter        text,
     notes          text,
-    day            integer,
-    week           integer,
     number         integer,
     event          integer not null
         constraint author_event_event_id_fk
-            references public.event
+            references public.event,
+    wordcount      integer,
+    days           integer[],
+    weeks          integer[],
+    archived       boolean
 );
-
-alter table public.author
-    owner to "podfic-tracker-db_owner";
 
 create table public.fic
 (
@@ -52,11 +47,9 @@ create table public.fic
     correct     boolean,
     event       integer not null
         constraint fic_event_event_id_fk
-            references public.event
+            references public.event,
+    date_added  timestamp with time zone
 );
-
-alter table public.fic
-    owner to "podfic-tracker-db_owner";
 
 create table public.tag
 (
@@ -68,9 +61,6 @@ create table public.tag
     constraint tag_uk
         unique (name, category)
 );
-
-alter table public.tag
-    owner to "podfic-tracker-db_owner";
 
 create table public.tag_fic
 (
@@ -84,9 +74,6 @@ create table public.tag_fic
         primary key (tag_id, fic_id)
 );
 
-alter table public.tag_fic
-    owner to "podfic-tracker-db_owner";
-
 create table public.tag_author
 (
     tag_id    integer not null
@@ -98,9 +85,6 @@ create table public.tag_author
     constraint tag_author_pk
         primary key (tag_id, author_id)
 );
-
-alter table public.tag_author
-    owner to "podfic-tracker-db_owner";
 
 create table public.match
 (
@@ -115,12 +99,10 @@ create table public.match
             references public.author,
     strength  text,
     notes     text,
+    archived  boolean,
     constraint match_uk
         unique (fic_id, author_id)
 );
-
-alter table public.match
-    owner to "podfic-tracker-db_owner";
 
 create table public.tag_match
 (
@@ -135,7 +117,3 @@ create table public.tag_match
     constraint tag_match_pk
         primary key (tag_id, match_id)
 );
-
-alter table public.tag_match
-    owner to "podfic-tracker-db_owner";
-
