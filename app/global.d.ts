@@ -91,6 +91,8 @@ interface EventRecord {
 interface GeneralFilter {
   week?: number | null;
   day?: number | null;
+  excludeFics?: boolean;
+  excludeAuthors?: boolean;
   fic?: Fic | null;
   author?: Author | null;
 }

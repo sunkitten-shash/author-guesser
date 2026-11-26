@@ -55,7 +55,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   const [ficFilter, setFicFilter] = useState<GenericFilter>({});
   const [authorFilter, setAuthorFilter] = useState<GenericFilter>({});
 
-  const { week, day, fic, author } = generalFilter;
+  const { week, day, excludeAuthors, excludeFics, fic, author } = generalFilter;
   const {
     tags: ficTags,
     operator: ficOperator,
@@ -100,8 +100,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     );
 
     // TODO: more optimization? not super worried about it rn it's like. max 20 or 30 tbh
-    if (week) filtered = filtered.filter((fic) => fic.week === week);
-    if (day) filtered = filtered.filter((fic) => fic.day === day);
+    if (!excludeFics) {
+      if (week) filtered = filtered.filter((fic) => fic.week === week);
+      if (day) filtered = filtered.filter((fic) => fic.day === day);
+    }
 
     if (ficUnmatchedOnly)
       filtered = filtered.filter((fic) => !fic.matches?.length);
@@ -137,6 +139,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     ficTags,
     ficUnmatchedOnly,
     fics,
+    excludeFics,
     week,
   ]);
 
@@ -153,9 +156,12 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
         }) as Author,
     );
 
-    if (week)
-      filtered = filtered.filter((author) => author.weeks?.includes(week));
-    if (day) filtered = filtered.filter((author) => author.days?.includes(day));
+    if (!excludeAuthors) {
+      if (week)
+        filtered = filtered.filter((author) => author.weeks?.includes(week));
+      if (day)
+        filtered = filtered.filter((author) => author.days?.includes(day));
+    }
 
     if (authorUnmatchedOnly)
       filtered = filtered.filter((author) => !author.matches?.length);
@@ -196,6 +202,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     day,
     fics,
     hideArchived,
+    excludeAuthors,
     week,
   ]);
 
@@ -226,10 +233,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   //   [fics, authors, matches],
   // );
 
-  // useEffect(
-  //   () => console.log({ generalFilter, ficFilter, authorFilter }),
-  //   [authorFilter, ficFilter, generalFilter],
-  // );
+  useEffect(
+    () => console.log({ generalFilter, ficFilter, authorFilter }),
+    [authorFilter, ficFilter, generalFilter],
+  );
 
   useEffect(() => {
     if (!!selectedFic && !!selectedAuthor) {
@@ -331,6 +338,32 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
           </option>
         ))}
       </select>
+      &nbsp;
+      <input
+        type='checkbox'
+        name='exclude-fics'
+        checked={!excludeFics}
+        onChange={(e) =>
+          setGeneralFilter((prev) => ({
+            ...prev,
+            excludeFics: !e.target.checked,
+          }))
+        }
+      />
+      <label htmlFor='exclude-fics'>For fics</label>
+      &nbsp;
+      <input
+        type='checkbox'
+        name='exclude-authors'
+        checked={!excludeAuthors}
+        onChange={(e) =>
+          setGeneralFilter((prev) => ({
+            ...prev,
+            excludeAuthors: !e.target.checked,
+          }))
+        }
+      />
+      <label htmlFor='exclude-authors'>For authors</label>
       &nbsp;
       <button
         onClick={() => {
