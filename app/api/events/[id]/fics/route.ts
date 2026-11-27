@@ -5,10 +5,13 @@ const { db } = await getDB();
 
 // TODO: my patterns....
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   const id = (await context.params).id;
+  const searchParams = request.nextUrl.searchParams;
+  const includeArchivedMatches =
+    searchParams.get('include_archived_matches') === 'true';
 
   // TODO: get the other things as well
   const fics = await db.any<Fic>(
@@ -18,7 +21,7 @@ export async function GET(
      from (select tag.tag_id, tag.name, tag.category from tag inner join tag_fic on tag.tag_id = tag_fic.tag_id where tag_fic.fic_id = fic.fic_id) t)
         as tags,
     (select to_json(array_agg(row_to_json(m)))
-     from (select match.match_id, match.fic_id, match.author_id, match.strength, match.notes,
+     from (select match.match_id, match.fic_id, match.author_id, match.strength, match.notes, match.archived,
       (select to_json(array_agg(row_to_json(tm)))
         from (select tag_match.strength, tag_match.notes,
           (select to_json(row_to_json(tg))
@@ -30,7 +33,7 @@ export async function GET(
         where tag_match.match_id = match.match_id)
       tm) as "matchingTags"
         from match
-        where match.fic_id = fic.fic_id)
+        where match.fic_id = fic.fic_id${!includeArchivedMatches ? ' and match.archived is not true' : ''})
       m) as matches
     FROM fic
     WHERE event = $1

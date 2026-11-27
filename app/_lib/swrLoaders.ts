@@ -21,9 +21,9 @@ export const useEvents = ({
   };
 };
 
-export const useFics = (eventId: string) => {
+export const useFics = (eventId: string, includeArchivedMatches: boolean) => {
   const { data, error, isLoading, mutate } = useSWR(
-    `/events/${eventId}/fics`,
+    `/events/${eventId}/fics?include_archived_matches=${includeArchivedMatches}`,
     fetcher,
   );
 
@@ -35,9 +35,12 @@ export const useFics = (eventId: string) => {
   };
 };
 
-export const useAuthors = (eventId: string) => {
+export const useAuthors = (
+  eventId: string,
+  includeArchivedMatches: boolean,
+) => {
   const { data, error, isLoading, mutate } = useSWR(
-    `/events/${eventId}/authors`,
+    `/events/${eventId}/authors?include_archived_matches=${includeArchivedMatches}`,
     fetcher,
   );
 

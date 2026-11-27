@@ -102,17 +102,15 @@ export default function MatchDialog({
         ))}
       </ToggleGroup>
 
-      <input
-        type='text'
-        placeholder='Notes'
+      <textarea
         id='match-notes'
         value={match?.notes ?? ''}
         onChange={(e) =>
           setMatch((prev) => ({ ...prev, notes: e.target.value }))
         }
+        placeholder='Notes'
       />
 
-      {/* TODO: tag matching */}
       <div
         style={{
           display: 'flex',
@@ -140,6 +138,17 @@ export default function MatchDialog({
           setTagMatches((prev) => [...prev, { tag: newTag }])
         }
       />
+
+      <input
+        type='checkbox'
+        name='match-archive'
+        id='match-archive'
+        checked={match.archived ?? false}
+        onChange={(e) =>
+          setMatch((prev) => ({ ...prev, archived: e.target.checked }))
+        }
+      />
+      <label htmlFor='match-archive'>Archive</label>
 
       <div
         style={{

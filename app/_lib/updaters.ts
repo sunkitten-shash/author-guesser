@@ -189,8 +189,14 @@ export const addMatch = async (match: FicMatch) => {
   const { db } = await getDB();
 
   const newMatch = await db.one<FicMatch>(
-    'INSERT INTO match (fic_id, author_id, strength, notes) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING *',
-    [match.fic_id, match.author_id, match.strength, match.notes],
+    'INSERT INTO match (fic_id, author_id, strength, notes, archived) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING *',
+    [
+      match.fic_id,
+      match.author_id,
+      match.strength,
+      match.notes,
+      match.archived,
+    ],
   );
   const matchId = newMatch.match_id!;
 
@@ -215,10 +221,11 @@ export const updateMatch = async (match: FicMatch) => {
   const updatedMatch = await db.one<FicMatch>(
     `UPDATE match SET
     strength = $1,
-    notes = $2
-  WHERE match_id = $3
+    notes = $2,
+    archived = $3
+  WHERE match_id = $4
   RETURNING match_id`,
-    [match.strength, match.notes, match.match_id],
+    [match.strength, match.notes, match.archived, match.match_id],
   );
   const matchId = updatedMatch.match_id!;
 

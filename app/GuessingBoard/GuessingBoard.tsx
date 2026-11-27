@@ -16,15 +16,24 @@ interface GuessingBoardProps {
 }
 
 export default function GuessingBoard({ event }: GuessingBoardProps) {
+  const [includeArchivedFicMatches, setIncludeArchivedFicMatches] =
+    useState(false);
+  const [includeArchivedAuthorMatches, setIncludeArchivedAuthorMatches] =
+    useState(false);
+
   const { event_id: eventId = '', name, link } = event;
 
   // const { fics, authors, matches } = eventRecord;
-  const { fics, isLoading: ficsLoading, mutate: mutateFics } = useFics(eventId);
+  const {
+    fics,
+    isLoading: ficsLoading,
+    mutate: mutateFics,
+  } = useFics(eventId, includeArchivedFicMatches);
   const {
     authors,
     isLoading: authorsLoading,
     mutate: mutateAuthors,
-  } = useAuthors(eventId);
+  } = useAuthors(eventId, includeArchivedAuthorMatches);
   const {
     matches,
     isLoading: matchesLoading,
@@ -136,7 +145,11 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       filtered = filtered.filter(
         (fic) =>
           fic.title.toLowerCase().includes(ficSearch) ||
-          fic.notes?.toLowerCase()?.includes(ficSearch),
+          fic.notes?.toLowerCase()?.includes(ficSearch) ||
+          fic.matches
+            ?.map((match) => `${match.authorName} ${match.notes}`)
+            ?.join(', ')
+            ?.includes(ficSearch),
       );
     }
 
@@ -419,7 +432,21 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
               ...(bothVisible ? { width: '45%' } : {}),
             }}
           >
-            <h3>Fics</h3>
+            <h3>
+              Fics&nbsp;
+              <input
+                name='fics-include-archived-matches'
+                type='checkbox'
+                checked={includeArchivedFicMatches}
+                onChange={(e) => setIncludeArchivedFicMatches(e.target.checked)}
+              />
+              <label htmlFor='fics-include-archived-matches'>
+                <span style={{ fontSize: '0.5em' }}>
+                  {' '}
+                  Include archived matches
+                </span>
+              </label>
+            </h3>
             <Filters
               filter={ficFilter}
               setFilter={(updatedFilter) =>
@@ -479,7 +506,23 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
               ...(bothVisible ? { width: '45%' } : {}),
             }}
           >
-            <h3>Authors</h3>
+            <h3>
+              Authors&nbsp;
+              <input
+                name='authors-include-archived-matches'
+                type='checkbox'
+                checked={includeArchivedAuthorMatches}
+                onChange={(e) =>
+                  setIncludeArchivedAuthorMatches(e.target.checked)
+                }
+              />
+              <label htmlFor='authors-include-archived-matches'>
+                <span style={{ fontSize: '0.5em' }}>
+                  {' '}
+                  Include archived matches
+                </span>
+              </label>
+            </h3>
             {/* <button onClick={fetchAuthorMetadata}>
               Get all author metadata
             </button> */}
