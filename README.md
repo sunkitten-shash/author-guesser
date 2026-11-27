@@ -15,3 +15,5 @@ todos:
 - more inline match editing? at least for marking correctness
 - keyboard arrow navigation in tag select
 - mark things as read? for stats
+- more filtering. this is still not superior to using notion. add excluded tags & filtering by match status
+- actually implement archived matches

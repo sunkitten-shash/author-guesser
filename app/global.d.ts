@@ -99,6 +99,7 @@ interface GeneralFilter {
 
 interface GenericFilter {
   tags?: Tag[];
+  confidences?: Confidence[];
   operator?: 'OR' | 'AND';
   unmatchedOnly?: boolean;
   search?: string;

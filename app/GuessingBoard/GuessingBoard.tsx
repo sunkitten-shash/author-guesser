@@ -58,6 +58,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   const { week, day, excludeAuthors, excludeFics, fic, author } = generalFilter;
   const {
     tags: ficTags,
+    confidences,
     operator: ficOperator,
     unmatchedOnly: ficUnmatchedOnly,
     search: ficSearch,
@@ -121,6 +122,16 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       }
     }
 
+    if (confidences?.length) {
+      filtered = filtered.filter(
+        (fic) =>
+          !!fic.matches?.length &&
+          fic.matches?.some((match) =>
+            (confidences as string[]).includes(match.strength ?? ''),
+          ),
+      );
+    }
+
     if (!!ficSearch) {
       filtered = filtered.filter(
         (fic) =>
@@ -131,16 +142,17 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
 
     return filtered;
   }, [
-    authors,
-    day,
     fic,
-    ficOperator,
-    ficSearch,
-    ficTags,
-    ficUnmatchedOnly,
     fics,
     excludeFics,
+    ficUnmatchedOnly,
+    ficTags,
+    confidences,
+    ficSearch,
+    authors,
     week,
+    day,
+    ficOperator,
   ]);
 
   const filteredAuthors = useMemo(() => {

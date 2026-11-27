@@ -1,5 +1,6 @@
 import { XIcon } from 'lucide-react';
 import TagFilterSelector from './TagFilterSelector';
+import ConfidenceFilterSelector from './ConfidenceFilterSelector';
 
 interface FiltersProps {
   filter: GenericFilter;
@@ -8,7 +9,7 @@ interface FiltersProps {
 }
 
 export default function Filters({ filter, setFilter, type }: FiltersProps) {
-  const { tags, operator, unmatchedOnly, search } = filter;
+  const { tags, confidences, operator, unmatchedOnly, search } = filter;
 
   return (
     <div className='filter-container'>
@@ -42,6 +43,14 @@ export default function Filters({ filter, setFilter, type }: FiltersProps) {
         onChange={(e) => setFilter({ unmatchedOnly: e.target.checked })}
       />
       <label htmlFor={`unmatched-only-${type}`}>Unmatched only</label>
+      {type === 'fics' && (
+        <ConfidenceFilterSelector
+          value={confidences ?? []}
+          setValue={(newConfidences) =>
+            setFilter({ confidences: newConfidences })
+          }
+        />
+      )}
     </div>
   );
 }
