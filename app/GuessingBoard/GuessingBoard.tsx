@@ -124,9 +124,13 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
           (fic) =>
             getTagOverlap(ficTags, fic.tags ?? []).length === ficTags.length,
         );
-      } else {
+      } else if (ficOperator === 'OR') {
         filtered = filtered.filter(
           (fic) => !!getTagOverlap(ficTags, fic.tags ?? []).length,
+        );
+      } else if (ficOperator === 'NOT') {
+        filtered = filtered.filter(
+          (fic) => !getTagOverlap(ficTags, fic.tags ?? []).length,
         );
       }
     }
@@ -198,9 +202,13 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
             getTagOverlap(authorTags, author.tags ?? []).length ===
             authorTags.length,
         );
-      } else {
+      } else if (authorOperator === 'OR') {
         filtered = filtered.filter(
           (author) => !!getTagOverlap(authorTags, author.tags ?? []).length,
+        );
+      } else if (authorOperator === 'NOT') {
+        filtered = filtered.filter(
+          (author) => !getTagOverlap(authorTags, author.tags ?? []).length,
         );
       }
     }

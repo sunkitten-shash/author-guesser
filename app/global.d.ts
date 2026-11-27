@@ -100,7 +100,7 @@ interface GeneralFilter {
 interface GenericFilter {
   tags?: Tag[];
   confidences?: Confidence[];
-  operator?: 'OR' | 'AND';
+  operator?: 'OR' | 'AND' | 'NOT';
   unmatchedOnly?: boolean;
   search?: string;
 }

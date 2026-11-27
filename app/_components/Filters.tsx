@@ -16,11 +16,12 @@ export default function Filters({ filter, setFilter, type }: FiltersProps) {
       <select
         value={operator}
         onChange={(e) =>
-          setFilter({ operator: e.target.value as 'AND' | 'OR' })
+          setFilter({ operator: e.target.value as 'AND' | 'OR' | 'NOT' })
         }
       >
         <option value='OR'>OR</option>
         <option value='AND'>AND</option>
+        <option value='NOT'>NOT</option>
       </select>
       <TagFilterSelector
         value={tags ?? []}
