@@ -31,6 +31,16 @@ export const getTagOverlap = (tags1: Tag[], tags2: Tag[]): number[] => {
   return tags1Ids.filter((tag) => tags2Ids.includes(tag));
 };
 
+export const getNegativeTagOverlap = (tags1: Tag[], tags2: Tag[]): number[] => {
+  // find tags that are specified as "not (thing)"
+  const overlap = tags1.filter((tag) =>
+    tags2.find(
+      (t) => tag.category === t.category && tag.name === `not ${t.name}`,
+    ),
+  );
+  return overlap.map((tag) => tag.tag_id!).filter(Boolean);
+};
+
 export const tagsAreEqual = (tag1: Tag, tag2: Tag) => {
   return (
     (!!tag1.tag_id && !!tag2.tag_id && tag1.tag_id === tag2.tag_id) ||

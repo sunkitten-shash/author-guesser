@@ -277,6 +277,11 @@ p {
       background-color: lightgreen;
       border-color: green;
     }
+
+    .negative-hover {
+      background-color: var(--color-red-600);
+      border-color: var(--color-red-600);
+    }
   }
 }
 

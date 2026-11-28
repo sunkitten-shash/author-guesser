@@ -5,6 +5,7 @@ import { XIcon } from 'lucide-react';
 interface TagBadgeProps {
   tag: Tag;
   selected?: boolean;
+  negative?: boolean;
   showDropdown?: boolean;
   className?: string;
   onRemove?: () => void;
@@ -13,6 +14,7 @@ interface TagBadgeProps {
 export default function TagBadge({
   tag,
   selected,
+  negative,
   showDropdown = false,
   className = '',
   onRemove,
@@ -28,7 +30,7 @@ export default function TagBadge({
   return (
     <div>
       <span
-        className={`badge ${selected ? 'selected-hover' : ''} ${className}`}
+        className={`badge ${selected ? 'selected-hover' : ''} ${negative ? 'negative-hover' : ''} ${className}`}
         // onClick={() => setSelected((prev) => !prev)}
       >
         {getTagString(tag)}

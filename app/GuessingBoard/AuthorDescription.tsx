@@ -14,6 +14,7 @@ interface AuthorDescriptionProps {
   toggleSelected: () => void;
   toggleHighlighted: () => void;
   tagOverlap: number[];
+  negativeTagOverlap: number[];
 }
 
 export default function AuthorDescription({
@@ -26,6 +27,7 @@ export default function AuthorDescription({
   toggleSelected,
   toggleHighlighted,
   tagOverlap,
+  negativeTagOverlap,
 }: AuthorDescriptionProps) {
   const [childHover, setChildHover] = useState(false);
 
@@ -74,6 +76,7 @@ export default function AuthorDescription({
               key={i}
               tag={tag}
               selected={!!tag.tag_id && tagOverlap.includes(tag.tag_id)}
+              negative={!!tag.tag_id && negativeTagOverlap.includes(tag.tag_id)}
             />
           ))}
       </div>

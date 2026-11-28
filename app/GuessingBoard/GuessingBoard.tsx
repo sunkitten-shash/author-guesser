@@ -6,7 +6,7 @@ import FicDescription from './FicDescription';
 import AuthorAdd from './AuthorAdd';
 import { useAuthors, useFics, useMatches } from '../_lib/swrLoaders';
 import AuthorDescription from './AuthorDescription';
-import { getTagOverlap, setAsNum } from '../_lib/utils';
+import { getNegativeTagOverlap, getTagOverlap, setAsNum } from '../_lib/utils';
 import TagFilterSelector from '../_components/TagFilterSelector';
 import Filters from '../_components/Filters';
 import MatchDialog from './MatchDialog';
@@ -124,7 +124,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
           (fic) =>
             getTagOverlap(ficTags, fic.tags ?? []).length === ficTags.length,
         );
-      } else if (ficOperator === 'OR') {
+      } else if (ficOperator === 'OR' || !ficOperator) {
         filtered = filtered.filter(
           (fic) => !!getTagOverlap(ficTags, fic.tags ?? []).length,
         );
@@ -151,7 +151,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
           fic.title.toLowerCase().includes(ficSearch) ||
           fic.notes?.toLowerCase()?.includes(ficSearch) ||
           fic.matches
-            ?.map((match) => `${match.authorName} ${match.notes}`)
+            ?.map((match) => `${match.authorName} ${match.notes}`.toLowerCase())
             ?.join(', ')
             ?.includes(ficSearch),
       );
@@ -202,7 +202,7 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
             getTagOverlap(authorTags, author.tags ?? []).length ===
             authorTags.length,
         );
-      } else if (authorOperator === 'OR') {
+      } else if (authorOperator === 'OR' || !authorOperator) {
         filtered = filtered.filter(
           (author) => !!getTagOverlap(authorTags, author.tags ?? []).length,
         );
@@ -255,6 +255,17 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       if (!!author.author_id) {
         acc[author.author_id] = !!selectedFic
           ? getTagOverlap(author.tags ?? [], selectedFic.tags ?? [])
+          : [];
+      }
+      return acc;
+    }, {});
+  }, [authors, selectedFic]);
+
+  const authorNegativeTagOverlap = useMemo(() => {
+    return authors.reduce((acc: Record<number, number[]>, author) => {
+      if (!!author.author_id) {
+        acc[author.author_id] = !!selectedFic
+          ? getNegativeTagOverlap(author.tags ?? [], selectedFic.tags ?? [])
           : [];
       }
       return acc;
@@ -573,8 +584,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                   }
                 }}
                 tagOverlap={authorTagOverlap[author.author_id!]}
+                negativeTagOverlap={authorNegativeTagOverlap[author.author_id!]}
               />
             ))}
+            <p>Count: {filteredAuthors.length}</p>
           </div>
         )}
       </div>
