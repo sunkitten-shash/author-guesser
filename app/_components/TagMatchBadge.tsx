@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getTagString } from '../_lib/utils';
-import { ChevronDown, XIcon } from 'lucide-react';
+import { ChevronDown, NotebookIcon, XIcon } from 'lucide-react';
 import { Strength } from '../types';
 import {
   DropdownMenu,
@@ -61,6 +61,7 @@ export default function TagMatchBadge({
         // onDoubleClick={() => setIsOpen((prev) => !prev)}
         title={notes}
       >
+        {!!notes && <NotebookIcon className='tag-match-note' size='12px' />}
         <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
           {getTagString(tag)}
           {!!updateTagMatch && (

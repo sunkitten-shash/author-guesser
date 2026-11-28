@@ -252,6 +252,8 @@ p {
   border-radius: 5px;
   padding: 3px;
   font-size: 0.85rem;
+
+  position: relative;
 }
 
 .tagBadge {
@@ -288,6 +290,12 @@ p {
 .description-edit {
   position: absolute;
   right: 5px;
+}
+
+.tag-match-note {
+  position: absolute;
+  right: 0px;
+  top: 0px;
 }
 
 .tag-wrapper {
