@@ -38,10 +38,14 @@ export default function MatchDialog({
 
   useEffect(() => {
     if (matchProp) {
+      console.log('setting match prop');
       setMatch(matchProp);
       setTagMatches(matchProp.matchingTags ?? []);
-    } else if (!!fic?.fic_id && !!author?.author_id)
+    } else if (!!fic?.fic_id && !!author?.author_id) {
+      console.log('resetting match');
       setMatch({ fic_id: fic.fic_id, author_id: author.author_id });
+      setTagMatches([]);
+    }
 
     if (
       !!fic?.fic_id &&
@@ -69,10 +73,10 @@ export default function MatchDialog({
   const ficName = useMemo(() => fic?.title ?? '', [fic?.title]);
   const authorName = useMemo(() => author?.name ?? '', [author?.name]);
 
-  const resetMatch = useCallback(
-    () => setMatch({ fic_id: 0, author_id: 0 }),
-    [],
-  );
+  const resetMatch = useCallback(() => {
+    setMatch({ fic_id: 0, author_id: 0 });
+    setTagMatches([]);
+  }, []);
 
   useEffect(() => console.log({ tagMatches }), [tagMatches]);
 

@@ -18,8 +18,8 @@ interface FicAddProps {
   addFicCallback: () => Promise<void>;
 }
 
-const week = 1;
-const day = 2;
+const week = 2;
+const day = 1;
 
 export default function FicAdd({
   eventId,
@@ -133,9 +133,13 @@ export default function FicAdd({
         tags.push({ name: 'capitalized', category: 'title' });
     }
     // TODO: wc length buckets?
-    if (wordcount < 10000) tags.push({ name: 'short', category: 'wc' });
-    else if (wordcount < 50000) tags.push({ name: 'medium', category: 'wc' });
-    else tags.push({ name: 'long', category: 'wc' });
+    if (wordcount) {
+      if (wordcount < 10000) tags.push({ name: 'short', category: 'wc' });
+      // hmm I have not been following this when manually tagging things
+      else if (wordcount < 50000) tags.push({ name: 'medium', category: 'wc' });
+      else tags.push({ name: 'long', category: 'wc' });
+    }
+
     if (rating) tags.push({ name: rating, category: 'rating' });
     if (category === 'F/F') tags.push({ name: category, category: 'category' });
 

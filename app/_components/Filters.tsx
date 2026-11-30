@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-react';
 import TagFilterSelector from './TagFilterSelector';
 import ConfidenceFilterSelector from './ConfidenceFilterSelector';
+import { useState } from 'react';
 
 interface FiltersProps {
   filter: GenericFilter;
@@ -9,7 +10,14 @@ interface FiltersProps {
 }
 
 export default function Filters({ filter, setFilter, type }: FiltersProps) {
-  const { tags, confidences, operator, unmatchedOnly, search } = filter;
+  const {
+    tags,
+    confidences,
+    confidencesExclude,
+    operator,
+    unmatchedOnly,
+    search,
+  } = filter;
 
   return (
     <div className='filter-container'>
@@ -44,14 +52,19 @@ export default function Filters({ filter, setFilter, type }: FiltersProps) {
         onChange={(e) => setFilter({ unmatchedOnly: e.target.checked })}
       />
       <label htmlFor={`unmatched-only-${type}`}>Unmatched only</label>
-      {type === 'fics' && (
-        <ConfidenceFilterSelector
-          value={confidences ?? []}
-          setValue={(newConfidences) =>
-            setFilter({ confidences: newConfidences })
-          }
-        />
-      )}
+      <ConfidenceFilterSelector
+        value={confidences ?? []}
+        setValue={(newConfidences) =>
+          setFilter({ confidences: newConfidences })
+        }
+      />
+      <input
+        type='checkbox'
+        id='confidence-exclude'
+        checked={confidencesExclude ?? false}
+        onChange={(e) => setFilter({ confidencesExclude: e.target.checked })}
+      />{' '}
+      <label htmlFor='confidence-exclude'>Exclude</label>
     </div>
   );
 }

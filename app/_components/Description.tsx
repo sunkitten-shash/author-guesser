@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import TagBadge from '../_components/TagBadge';
-import HoverBlocker from '../_components/HoverBlocker';
+import TagBadge from './TagBadge';
 import { EditIcon } from 'lucide-react';
+import HoverBlocker from './HoverBlocker';
 import { tagSort } from '../_lib/utils';
-import MatchSelector from './MatchSelector';
+import MatchSelector from '../GuessingBoard/MatchSelector';
 
-interface FicDescriptionProps {
-  fic: Fic;
-  setFicEditing: () => void;
+interface DescriptionProps {
+  item: Fic | Author;
+  setEditing: () => void;
   dayVisible: boolean;
   weekVisible: boolean;
   wordcountVisible: boolean;
@@ -15,12 +15,14 @@ interface FicDescriptionProps {
   toggleSelected: () => void;
   toggleHighlighted: () => void;
   tagOverlap: number[];
+  negativeTagOverlap: number[];
   setMatchEditing: (match: FicMatch) => void;
+  matchMutate: () => Promise<void>;
 }
 
-export default function FicDescription({
-  fic,
-  setFicEditing,
+export default function Description({
+  item,
+  setEditing,
   dayVisible,
   weekVisible,
   wordcountVisible,
@@ -28,14 +30,15 @@ export default function FicDescription({
   toggleSelected,
   toggleHighlighted,
   tagOverlap,
+  negativeTagOverlap,
   setMatchEditing,
-}: FicDescriptionProps) {
+  matchMutate,
+}: DescriptionProps) {
   const [childHover, setChildHover] = useState(false);
 
   return (
     <div
       className={`description ${isSelected ? 'selected' : ''} ${childHover ? 'childHover' : ''}`}
-      // TODO: there needs to be some kind of callback to set it as the one being selected for a match
       onClick={() => {
         toggleSelected();
       }}
@@ -45,7 +48,7 @@ export default function FicDescription({
         className='description-edit'
         onClick={(e) => {
           e.stopPropagation();
-          setFicEditing();
+          setEditing();
         }}
       />
       <div
@@ -55,38 +58,42 @@ export default function FicDescription({
           justifyContent: 'space-around',
         }}
       >
-        {weekVisible && <span>{`Week ${fic.week ?? ''}`}</span>}
-        {dayVisible && <span>{`Day ${fic.day ?? ''}`}</span>}
+        {weekVisible && (
+          <span>{`Week ${'weeks' in item ? (item.weeks?.join(',') ?? '') : 'week' in item ? (item.week ?? '') : ''}`}</span>
+        )}
+        {dayVisible && (
+          <span>{`Day ${'days' in item ? (item.days?.join(',') ?? '') : 'day' in item ? (item.day ?? '') : ''}`}</span>
+        )}
         <span>
           <a
-            href={fic.link}
+            href={item.link ?? ''}
             target='_blank'
             onClick={(e) => e.stopPropagation()}
           >
-            {fic.title}
+            {'title' in item ? item.title : 'name' in item ? item.name : ''}
           </a>
         </span>
         {wordcountVisible && (
-          <span>{(fic.wordcount ?? 0).toLocaleString()}</span>
+          <span>{(item.wordcount ?? 0).toLocaleString()}</span>
         )}
       </div>
-      {/* TODO: tag adding & removal */}
       <div className='tag-wrapper'>
-        {fic.tags
+        {item.tags
           ?.sort((a, b) => tagSort(a, b))
           ?.map((tag, i) => (
             <TagBadge
               key={i}
               tag={tag}
               selected={!!tag.tag_id && tagOverlap.includes(tag.tag_id)}
+              negative={!!tag.tag_id && negativeTagOverlap.includes(tag.tag_id)}
             />
           ))}
       </div>
-      {!!fic.notes && <p>{fic.notes}</p>}
+      {!!item.notes && <p>{item.notes}</p>}
       <HoverBlocker setChildHover={setChildHover}>
         <MatchSelector
-          matches={fic.matches ?? []}
-          submitCallback={async () => console.log('should mutate')}
+          matches={item.matches ?? []}
+          submitCallback={async () => await matchMutate()}
           setMatchEditing={setMatchEditing}
         />
       </HoverBlocker>

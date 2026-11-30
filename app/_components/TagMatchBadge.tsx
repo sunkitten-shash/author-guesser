@@ -39,6 +39,8 @@ export default function TagMatchBadge({
     Math.max(Object.values(Strength).indexOf(strength as Strength), 0),
   );
 
+  useEffect(() => setNotes(origNotes), [origNotes]);
+
   useEffect(
     () =>
       updateTagMatch?.({

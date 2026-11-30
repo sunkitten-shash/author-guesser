@@ -22,7 +22,7 @@ export async function GET(
         where tag_author.author_id = author.author_id)
       t) as tags,
       (select to_json(array_agg(row_to_json(m)))
-        from (select match.strength, match.notes,
+        from (select match.match_id, match.fic_id, match.author_id, match.strength, match.notes, match.archived,
           (select to_json(array_agg(row_to_json(tm)))
             from (select tag_match.strength, tag_match.notes,
               (select to_json(row_to_json(tg)) from (select tag.tag_id, tag.name, tag.category from tag where tag.tag_id = tag_match.tag_id)

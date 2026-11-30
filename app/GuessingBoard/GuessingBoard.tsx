@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import FicAdd from './FicAdd';
-import FicDescription from './FicDescription';
 import AuthorAdd from './AuthorAdd';
-import { useAuthors, useFics, useMatches } from '../_lib/swrLoaders';
-import AuthorDescription from './AuthorDescription';
-import { getNegativeTagOverlap, getTagOverlap, setAsNum } from '../_lib/utils';
-import TagFilterSelector from '../_components/TagFilterSelector';
+import { useAuthors, useFics } from '../_lib/swrLoaders';
+import {
+  getNegativeTagOverlap,
+  getTagOverlap,
+  getTagString,
+  setAsNum,
+} from '../_lib/utils';
 import Filters from '../_components/Filters';
 import MatchDialog from './MatchDialog';
+import Description from '../_components/Description';
 
 interface GuessingBoardProps {
   event: EventRecord;
@@ -34,11 +37,6 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     isLoading: authorsLoading,
     mutate: mutateAuthors,
   } = useAuthors(eventId, includeArchivedAuthorMatches);
-  const {
-    matches,
-    isLoading: matchesLoading,
-    mutate: mutateMatches,
-  } = useMatches(eventId);
 
   const [ficsVisible, setFicsVisible] = useState(true);
   const [authorsVisible, setAuthorsVisible] = useState(true);
@@ -67,13 +65,16 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
   const { week, day, excludeAuthors, excludeFics, fic, author } = generalFilter;
   const {
     tags: ficTags,
-    confidences,
+    confidences: ficConfidences,
+    confidencesExclude: ficConfidencesExclude,
     operator: ficOperator,
     unmatchedOnly: ficUnmatchedOnly,
     search: ficSearch,
   } = ficFilter;
   const {
     tags: authorTags,
+    confidences: authorConfidences,
+    confidencesExclude: authorConfidencesExclude,
     operator: authorOperator,
     unmatchedOnly: authorUnmatchedOnly,
     search: authorSearch,
@@ -135,14 +136,25 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       }
     }
 
-    if (confidences?.length) {
-      filtered = filtered.filter(
-        (fic) =>
-          !!fic.matches?.length &&
-          fic.matches?.some((match) =>
-            (confidences as string[]).includes(match.strength ?? ''),
-          ),
-      );
+    if (ficConfidences?.length) {
+      if (ficConfidencesExclude) {
+        filtered = filtered.filter(
+          (fic) =>
+            !fic.matches?.length ||
+            fic.matches?.every(
+              (match) =>
+                !(ficConfidences as string[]).includes(match.strength ?? ''),
+            ),
+        );
+      } else {
+        filtered = filtered.filter(
+          (fic) =>
+            !!fic.matches?.length &&
+            fic.matches?.some((match) =>
+              (ficConfidences as string[]).includes(match.strength ?? ''),
+            ),
+        );
+      }
     }
 
     if (!!ficSearch) {
@@ -152,6 +164,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
           fic.notes?.toLowerCase()?.includes(ficSearch) ||
           fic.matches
             ?.map((match) => `${match.authorName} ${match.notes}`.toLowerCase())
+            ?.join(', ')
+            ?.includes(ficSearch) ||
+          fic.tags
+            ?.map((tag) => getTagString(tag).toLowerCase())
             ?.join(', ')
             ?.includes(ficSearch),
       );
@@ -164,12 +180,13 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     excludeFics,
     ficUnmatchedOnly,
     ficTags,
-    confidences,
+    ficConfidences,
     ficSearch,
     authors,
     week,
     day,
     ficOperator,
+    ficConfidencesExclude,
   ]);
 
   const filteredAuthors = useMemo(() => {
@@ -215,6 +232,27 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
 
     if (hideArchived) filtered = filtered.filter((author) => !author.archived);
 
+    if (authorConfidences?.length) {
+      if (authorConfidencesExclude) {
+        filtered = filtered.filter(
+          (author) =>
+            !author.matches?.length ||
+            author.matches?.every(
+              (match) =>
+                !(authorConfidences as string[]).includes(match.strength ?? ''),
+            ),
+        );
+      } else {
+        filtered = filtered.filter(
+          (author) =>
+            !!author.matches?.length &&
+            author.matches?.some((match) =>
+              (authorConfidences as string[]).includes(match.strength ?? ''),
+            ),
+        );
+      }
+    }
+
     if (!!authorSearch) {
       filtered = filtered.filter(
         (author) =>
@@ -227,16 +265,18 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     return filtered;
   }, [
     author,
-    authorOperator,
-    authorSearch,
-    authorTags,
-    authorUnmatchedOnly,
     authors,
-    day,
-    fics,
-    hideArchived,
     excludeAuthors,
+    authorUnmatchedOnly,
+    authorTags,
+    hideArchived,
+    authorConfidences,
+    authorSearch,
+    fics,
     week,
+    day,
+    authorOperator,
+    authorConfidencesExclude,
   ]);
 
   const ficTagOverlap = useMemo(() => {
@@ -244,6 +284,17 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
       if (!!fic.fic_id) {
         acc[fic.fic_id] = !!selectedAuthor
           ? getTagOverlap(fic.tags ?? [], selectedAuthor.tags ?? [])
+          : [];
+      }
+      return acc;
+    }, {});
+  }, [fics, selectedAuthor]);
+
+  const ficNegativeTagOverlap = useMemo(() => {
+    return fics.reduce((acc: Record<number, number[]>, fic) => {
+      if (!!fic.fic_id) {
+        acc[fic.fic_id] = !!selectedAuthor
+          ? getNegativeTagOverlap(fic.tags ?? [], selectedAuthor.tags ?? [])
           : [];
       }
       return acc;
@@ -297,6 +348,11 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
     () => console.log({ selectedFic, selectedAuthor }),
     [selectedFic, selectedAuthor],
   );
+
+  const updateMatches = useCallback(async () => {
+    await mutateFics();
+    await mutateAuthors();
+  }, [mutateAuthors, mutateFics]);
 
   return (
     <div>
@@ -483,10 +539,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
             />
             {(generalFilter.fic ? [generalFilter.fic] : filteredFics)?.map(
               (fic) => (
-                <FicDescription
+                <Description
                   key={fic.title}
-                  fic={fic}
-                  setFicEditing={() => setEditingFic(fic)}
+                  item={fic}
+                  setEditing={() => setEditingFic(fic)}
                   dayVisible={dayVisible}
                   weekVisible={weekVisible}
                   wordcountVisible={wordcountVisible}
@@ -506,10 +562,12 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                     }
                   }}
                   tagOverlap={ficTagOverlap[fic.fic_id!]}
+                  negativeTagOverlap={ficNegativeTagOverlap[fic.fic_id!]}
                   setMatchEditing={(match) => {
                     setSelectedMatch(match);
                     setMatchDialogOpen(true);
                   }}
+                  matchMutate={async () => await updateMatches()}
                 />
               ),
             )}
@@ -561,10 +619,10 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
               }}
             />
             {filteredAuthors.map((author) => (
-              <AuthorDescription
+              <Description
                 key={author.name}
-                author={author}
-                setAuthorEditing={() => setEditingAuthor(author)}
+                item={author}
+                setEditing={() => setEditingAuthor(author)}
                 dayVisible={dayVisible}
                 weekVisible={weekVisible}
                 wordcountVisible={wordcountVisible}
@@ -585,6 +643,11 @@ export default function GuessingBoard({ event }: GuessingBoardProps) {
                 }}
                 tagOverlap={authorTagOverlap[author.author_id!]}
                 negativeTagOverlap={authorNegativeTagOverlap[author.author_id!]}
+                setMatchEditing={(match) => {
+                  setSelectedMatch(match);
+                  setMatchDialogOpen(true);
+                }}
+                matchMutate={async () => await updateMatches()}
               />
             ))}
             <p>Count: {filteredAuthors.length}</p>

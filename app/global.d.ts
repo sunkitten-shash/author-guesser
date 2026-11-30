@@ -25,8 +25,8 @@ interface FicMetadata {
   rating: string;
   category: string;
   relationshipList: string[];
-  wordcount: number;
-  chapterCount: number;
+  wordcount?: number;
+  chapterCount?: number;
   chaptered: boolean;
 }
 
@@ -100,6 +100,7 @@ interface GeneralFilter {
 interface GenericFilter {
   tags?: Tag[];
   confidences?: Confidence[];
+  confidencesExclude?: boolean;
   operator?: 'OR' | 'AND' | 'NOT';
   unmatchedOnly?: boolean;
   search?: string;

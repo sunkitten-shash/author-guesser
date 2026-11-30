@@ -91,7 +91,16 @@ const fetchWork = async (workUrl: string) => {
 export const fetchWorkMetadata = async (workUrl: string, logging = false) => {
   if (logging) console.log('fetching work metadata');
   const text = await fetchWork(workUrl);
-  // if (logging) console.log(text);
+  if (logging) console.log(text);
+
+  if (text.includes('bot servers are currently overloaded'))
+    return {
+      title: '',
+      rating: '',
+      category: '',
+      relationshipList: [],
+      chaptered: false,
+    };
 
   const $ = load(text);
   // we need wordcount and some summary info? like we can determine blockquotes at least
