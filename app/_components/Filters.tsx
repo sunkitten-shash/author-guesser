@@ -1,7 +1,6 @@
 import { XIcon } from 'lucide-react';
 import TagFilterSelector from './TagFilterSelector';
 import ConfidenceFilterSelector from './ConfidenceFilterSelector';
-import { useState } from 'react';
 
 interface FiltersProps {
   filter: GenericFilter;

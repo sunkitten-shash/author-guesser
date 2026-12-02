@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { addAuthor, updateAuthor } from '../_lib/updaters';
 import AuthorForm from './AuthorForm';
+import { BoardContext } from './BoardContext';
 
 interface AuthorAddProps {
-  eventId: string | number;
   editingAuthor: Author | null;
   closeCallback: () => void;
   submitCallback: () => Promise<void>;
 }
 
 export default function AuthorAdd({
-  eventId,
   editingAuthor,
   closeCallback,
   submitCallback,
 }: AuthorAddProps) {
+  const { eventId } = useContext(BoardContext);
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [author, setAuthor] = useState<Author>({ name: '' });
 

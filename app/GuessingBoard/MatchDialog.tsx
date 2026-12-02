@@ -1,59 +1,61 @@
-import {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { addMatch, updateMatch } from '../_lib/updaters';
 import { ToggleGroup, ToggleGroupItem } from '../components/ui/toggle-group';
-import { Confidence, Strength } from '../types';
+import { Confidence } from '../types';
 import { getTagOverlap } from '../_lib/utils';
 import { useTags } from '../_lib/swrLoaders';
 import TagMatchBadge from '../_components/TagMatchBadge';
 import TagSelectorOld from '../_components/TagSelectorOld';
+import { BoardContext } from './BoardContext';
 
 interface MatchDialogProps {
-  fic: Fic | null;
-  author: Author | null;
-  match: FicMatch | null;
   isOpen: boolean;
   onClose: () => void;
-  submitCallback: () => Promise<void>;
 }
 
 export default function MatchDialog({
-  fic,
-  author,
-  match: matchProp,
   isOpen,
-  onClose,
-  submitCallback,
+  onClose: onCloseProp,
 }: MatchDialogProps) {
+  const {
+    selectedFic,
+    selectedAuthor,
+    selectedMatch,
+    setSelectedMatch,
+    setSelectedAuthor,
+    setSelectedFic,
+    mutateMatches,
+  } = useContext(BoardContext);
+
   const [match, setMatch] = useState<FicMatch>({ fic_id: 0, author_id: 0 });
   const [tagMatches, setTagMatches] = useState<TagMatch[]>([]);
 
-  const { tags, isLoading, mutate } = useTags();
+  const { tags, isLoading } = useTags();
 
   useEffect(() => {
-    if (matchProp) {
+    if (!!selectedMatch) {
       console.log('setting match prop');
-      setMatch(matchProp);
-      setTagMatches(matchProp.matchingTags ?? []);
-    } else if (!!fic?.fic_id && !!author?.author_id) {
+      setMatch(selectedMatch);
+      setTagMatches(selectedMatch.matchingTags ?? []);
+    } else if (!!selectedFic?.fic_id && !!selectedAuthor?.author_id) {
       console.log('resetting match');
-      setMatch({ fic_id: fic.fic_id, author_id: author.author_id });
+      setMatch({
+        fic_id: selectedFic.fic_id,
+        author_id: selectedAuthor.author_id,
+      });
       setTagMatches([]);
     }
 
     if (
-      !!fic?.fic_id &&
-      !!author?.author_id &&
+      !!selectedFic?.fic_id &&
+      !!selectedAuthor?.author_id &&
       !isLoading &&
-      !matchProp?.matchingTags
+      !selectedMatch?.matchingTags
     ) {
-      const tagIds = getTagOverlap(fic.tags ?? [], author.tags ?? []);
+      const tagIds = getTagOverlap(
+        selectedFic.tags ?? [],
+        selectedAuthor.tags ?? [],
+      );
       setTagMatches(
         tagIds.map((tagId) => ({
           tag: tags.find((tag) => tag.tag_id === tagId)!,
@@ -61,22 +63,32 @@ export default function MatchDialog({
       );
     }
   }, [
-    author?.author_id,
-    author?.tags,
-    fic?.fic_id,
-    fic?.tags,
     isLoading,
-    matchProp,
+    selectedAuthor?.author_id,
+    selectedAuthor?.tags,
+    selectedFic?.fic_id,
+    selectedFic?.tags,
+    selectedMatch,
     tags,
   ]);
 
-  const ficName = useMemo(() => fic?.title ?? '', [fic?.title]);
-  const authorName = useMemo(() => author?.name ?? '', [author?.name]);
+  const ficName = useMemo(() => selectedFic?.title ?? '', [selectedFic?.title]);
+  const authorName = useMemo(
+    () => selectedAuthor?.name ?? '',
+    [selectedAuthor?.name],
+  );
 
   const resetMatch = useCallback(() => {
     setMatch({ fic_id: 0, author_id: 0 });
     setTagMatches([]);
   }, []);
+
+  const onClose = useCallback(() => {
+    setSelectedFic(null);
+    setSelectedAuthor(null);
+    setSelectedMatch(null);
+    onCloseProp();
+  }, [onCloseProp, setSelectedAuthor, setSelectedFic, setSelectedMatch]);
 
   useEffect(() => console.log({ tagMatches }), [tagMatches]);
 
@@ -175,7 +187,7 @@ export default function MatchDialog({
             if (match.match_id)
               await updateMatch({ ...match, matchingTags: tagMatches });
             else await addMatch({ ...match, matchingTags: tagMatches });
-            await submitCallback();
+            await mutateMatches();
             resetMatch();
             onClose();
           }}

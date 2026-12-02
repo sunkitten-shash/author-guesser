@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { fetchWorkMetadata } from '../_lib/ao3Utils';
 import { setAsNum } from '../_lib/utils';
 import { useShipMappings, useTags } from '../_lib/swrLoaders';
@@ -10,23 +10,24 @@ import {
 } from '../_lib/updaters';
 import TagSelectorOld from '../_components/TagSelectorOld';
 import TagBadge from '../_components/TagBadge';
+import { BoardContext } from './BoardContext';
 
 interface FicAddProps {
-  eventId: string | number;
   editingFic: Fic | null;
   closeCallback: () => void;
   addFicCallback: () => Promise<void>;
 }
 
 const week = 2;
-const day = 1;
+const day = 2;
 
 export default function FicAdd({
-  eventId,
   editingFic,
   closeCallback,
   addFicCallback,
 }: FicAddProps) {
+  const { eventId } = useContext(BoardContext);
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [fic, setFic] = useState<Fic>({ title: '', link: '', week, day });
 

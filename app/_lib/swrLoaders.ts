@@ -1,4 +1,4 @@
-import useSWR from 'swr';
+import useSWR, { SWRResponse } from 'swr';
 
 export const fetcher = (url: string) =>
   fetch(`/api/${url}`).then((res) => res.json());
@@ -21,6 +21,15 @@ export const useEvents = ({
   };
 };
 
+export const emptyLoader = () => {
+  return {
+    data: [] as any[],
+    error: null,
+    isLoading: false,
+    mutate: async () => {},
+  };
+};
+
 export const useFics = (eventId: string, includeArchivedMatches: boolean) => {
   const { data, error, isLoading, mutate } = useSWR(
     `/events/${eventId}/fics?include_archived_matches=${includeArchivedMatches}`,
@@ -29,6 +38,40 @@ export const useFics = (eventId: string, includeArchivedMatches: boolean) => {
 
   return {
     fics: (data ?? []) as Fic[],
+    error,
+    isLoading,
+    mutate,
+  };
+};
+
+export const useFicsGeneric = (
+  eventId: string,
+  includeArchivedMatches: boolean,
+) => {
+  const { data, error, isLoading, mutate } = useSWR<Fic[]>(
+    `/events/${eventId}/fics?include_archived_matches=${includeArchivedMatches}`,
+    fetcher,
+  );
+
+  return {
+    data: (data ?? []) as Fic[],
+    error,
+    isLoading,
+    mutate,
+  };
+};
+
+export const useAuthorsGeneric = (
+  eventId: string,
+  includeArchivedMatches: boolean,
+) => {
+  const { data, error, isLoading, mutate } = useSWR<Author[]>(
+    `/events/${eventId}/authors?include_archived_matches=${includeArchivedMatches}`,
+    fetcher,
+  );
+
+  return {
+    data: (data ?? []) as Author[],
     error,
     isLoading,
     mutate,
@@ -55,6 +98,7 @@ export const useAuthors = (
 export const useMatches = (eventId: string) => {
   const { data, error, isLoading, mutate } = useSWR(
     `/events/${eventId}/matches`,
+    fetcher,
   );
 
   return {

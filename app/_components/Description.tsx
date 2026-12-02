@@ -1,39 +1,35 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import TagBadge from './TagBadge';
 import { EditIcon } from 'lucide-react';
 import HoverBlocker from './HoverBlocker';
 import { tagSort } from '../_lib/utils';
 import MatchSelector from '../GuessingBoard/MatchSelector';
+import { BoardContext } from '../GuessingBoard/BoardContext';
 
 interface DescriptionProps {
   item: Fic | Author;
+  matches?: FicMatch[];
   setEditing: () => void;
-  dayVisible: boolean;
-  weekVisible: boolean;
-  wordcountVisible: boolean;
   isSelected: boolean;
   toggleSelected: () => void;
   toggleHighlighted: () => void;
   tagOverlap: number[];
   negativeTagOverlap: number[];
-  setMatchEditing: (match: FicMatch) => void;
-  matchMutate: () => Promise<void>;
 }
 
 export default function Description({
   item,
+  matches,
   setEditing,
-  dayVisible,
-  weekVisible,
-  wordcountVisible,
   isSelected,
   toggleSelected,
   toggleHighlighted,
   tagOverlap,
   negativeTagOverlap,
-  setMatchEditing,
-  matchMutate,
 }: DescriptionProps) {
+  const { dayVisible, weekVisible, wordcountVisible } =
+    useContext(BoardContext);
+
   const [childHover, setChildHover] = useState(false);
 
   return (
@@ -92,9 +88,8 @@ export default function Description({
       {!!item.notes && <p>{item.notes}</p>}
       <HoverBlocker setChildHover={setChildHover}>
         <MatchSelector
-          matches={item.matches ?? []}
-          submitCallback={async () => await matchMutate()}
-          setMatchEditing={setMatchEditing}
+          matches={matches ?? []}
+          isFic={'fic_id' in item ? true : false}
         />
       </HoverBlocker>
     </div>

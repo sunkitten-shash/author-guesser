@@ -72,7 +72,12 @@ interface FicMatch {
 // TODO: needs fic, author, AND event id
 
 interface FicMatchRecord {
-  [ficNameAuthorName: string]: FicMatch[];
+  [id: string]: FicMatch[];
+}
+
+interface FicMatchResult {
+  ficMatches: FicMatchRecord;
+  authorMatches: AuthorMatchRecord;
 }
 
 // interface EventRecord {

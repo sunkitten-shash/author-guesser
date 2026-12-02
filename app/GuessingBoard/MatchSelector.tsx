@@ -1,21 +1,21 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '../components/ui/toggle-group';
 import { EditIcon } from 'lucide-react';
 import Badge from '../components/ui/badge';
 import TagMatchBadge from '../_components/TagMatchBadge';
+import { BoardContext } from './BoardContext';
 
 interface MatchSelectorProps {
   matches: FicMatch[];
-  setMatchEditing: (match: FicMatch) => void;
-  submitCallback: () => Promise<void>;
+  isFic?: boolean;
 }
 
-export default function MatchSelector({
-  matches,
-  setMatchEditing,
-  submitCallback,
-}: MatchSelectorProps) {
-  const [selectedMatch, setSelectedMatch] = useState<FicMatch | null>(null);
+export default function MatchSelector({ matches, isFic }: MatchSelectorProps) {
+  const { setSelectedMatch: setMatchEditing } = useContext(BoardContext);
+
+  const [highlightedMatch, setHighlightedMatch] = useState<FicMatch | null>(
+    null,
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -29,9 +29,11 @@ export default function MatchSelector({
         <span>
           <span>{`Matches: ${matches.length}`}</span>
           <ToggleGroup
-            value={selectedMatch ? [selectedMatch.match_id!.toString()] : []}
+            value={
+              highlightedMatch ? [highlightedMatch.match_id!.toString()] : []
+            }
             onValueChange={(newVals) =>
-              setSelectedMatch(
+              setHighlightedMatch(
                 matches.find(
                   (match) => match.match_id === parseInt(newVals[0]),
                 ) ?? null,
@@ -46,17 +48,17 @@ export default function MatchSelector({
                 className={`${match.strength?.split(' ')?.join('-') ?? ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedMatch(match);
+                  setHighlightedMatch(match);
                 }}
                 style={{ display: 'inline' }}
               >
-                {match.ficName ?? match.authorName ?? '(unknown)'}
+                {isFic ? match.authorName : match.ficName}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </span>
       </div>
-      {!!selectedMatch && (
+      {!!highlightedMatch && (
         <div
           style={{
             position: 'relative',
@@ -69,18 +71,18 @@ export default function MatchSelector({
             className='description-edit'
             onClick={(e) => {
               e.stopPropagation();
-              setMatchEditing(selectedMatch);
+              setMatchEditing(highlightedMatch);
             }}
           />
-          <Badge className={selectedMatch.strength?.split(' ')?.join('-')}>
-            {selectedMatch.strength ?? '(no confidence)'}
+          <Badge className={highlightedMatch.strength?.split(' ')?.join('-')}>
+            {highlightedMatch.strength ?? '(no confidence)'}
           </Badge>
           <div className='tag-wrapper'>
-            {selectedMatch.matchingTags?.map((tagMatch, i) => (
+            {highlightedMatch.matchingTags?.map((tagMatch, i) => (
               <TagMatchBadge key={i} tagMatch={tagMatch} />
             ))}
           </div>
-          {!!selectedMatch.notes && <p>{selectedMatch.notes}</p>}
+          {!!highlightedMatch.notes && <p>{highlightedMatch.notes}</p>}
         </div>
       )}
     </div>

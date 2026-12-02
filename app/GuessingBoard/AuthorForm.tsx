@@ -147,35 +147,6 @@ export default function AuthorForm({ author, setAuthor }: AuthorFormProps) {
             }))
           }
         />
-        {/* <select
-          name='author-tag-select'
-          id='author-tag-select'
-          value=''
-          onChange={(e) => addTagToAuthor(e.target.value)}
-        >
-          <option value=''>Select tag</option>
-          {tags
-            .sort((a, b) => getTagString(a).localeCompare(getTagString(b)))
-            .map((tag) => (
-              <option key={tag.name} value={getTagString(tag)}>
-                {getTagString(tag)}
-              </option>
-            ))}
-        </select>
-
-        <input
-          id='author-new-tag'
-          value={newTag}
-          onChange={(e) => setNewTag(e.target.value)}
-        />
-        <button
-          onClick={() => {
-            addTagToAuthor(newTag);
-            setNewTag('');
-          }}
-        >
-          + Add New Tag
-        </button> */}
       </div>
     </div>
   );

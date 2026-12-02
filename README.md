@@ -2,7 +2,6 @@ A small webapp to help with guessing anonymous authors in fic fests.
 
 todos:
 
-- put in better tag adding (try using mui autocomplete?)
 - filtering fics/authors by min/max wc?
 - author archiving? author duplication across events?
 - hide categories of tags (e.g., rating, ship, etc.)
